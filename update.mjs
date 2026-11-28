@@ -426,6 +426,10 @@ async function loadText(id, meta, prefer) {
     if (type === 'H') {
       if (!meta.textHTML && !texts.some(t => t.type === 'H')) continue;
       const html = await get(htmlUrl(id), 'text');
+      if (SAVE_SOURCES) {
+        const p = path.join(DATA, '_zrodla', `${id.replace(/\//g, '_')}-H.html`);
+        if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== html) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); }
+      }
       return { lines: htmlToLines(html), footnotes: {}, type: 'H', file: 'text.html' };
     }
     const t = texts.find(x => x.type === type && /\.pdf$/i.test(x.fileName));
