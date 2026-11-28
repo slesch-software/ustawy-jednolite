@@ -18,8 +18,8 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const API = 'https://api.sejm.gov.pl/eli';
 const KEEP_VERSIONS = 15;
-const FORMAT = 5;
-const SAVE_SOURCES = true;    // tymczasowo: zapis PDF-ów do data/_zrodla           // zmiana sposobu dzielenia tekstu => dane budowane od nowa
+const FORMAT = 6;
+const SAVE_SOURCES = false;   // true = zapis pobranych PDF/HTML do data/_zrodla (do sprawdzania odczytu)
 const FIXTURES = process.env.FIXTURES || '';           // tylko do testów
 const TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10);
 
@@ -232,9 +232,17 @@ function removeBlocks(html, re) { // usuwa elementy (z zagnieżdżeniem) pasują
   }
   return out;
 }
-export function htmlToLines(html) {
+export function htmlToLines(html, footnotes = {}) {
   let h = html.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
-  h = removeBlocks(h, /<(div|section|aside|ol|ul|nav)\b[^>]*class="[^"]*(footnote|przypis|toc|spis)[^"]*"[^>]*>/i);
+  // przypisy w HTML Sejmu: <a class="gloss-link tooltip"><sup>3)</sup><span class="tooltip-text">treść</span></a>
+  h = h.replace(/<a\b[^>]*class="[^"]*gloss-link[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, (m, inner) => {
+    const n = /<sup[^>]*>\s*(\d{1,4})\)?\s*<\/sup>/i.exec(inner)?.[1];
+    if (!n) return '';
+    const t = decode(inner.replace(/<sup[^>]*>[\s\S]*?<\/sup>/i, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    if (t) footnotes[n] = t;
+    return REF + n + ')';
+  });
+  h = removeBlocks(h, /<(div|section|aside|ol|ul|nav)\b[^>]*class="[^"]*(footnote|przypis|toc|spis|gloss-section)[^"]*"[^>]*>/i);
   h = h.replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, (m, c) => /^\s*\d+\)\s*$/.test(c.replace(/<[^>]+>/g, '')) ? '' : c);
   h = h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h\d|li|tr|section|article|table|header|footer)>/gi, '\n')
        .replace(/<(p|div|h\d|li|tr|section|article|table)\b[^>]*>/gi, '\n').replace(/<\/t[dh]>/gi, ' ');
@@ -430,7 +438,8 @@ async function loadText(id, meta, prefer) {
         const p = path.join(DATA, '_zrodla', `${id.replace(/\//g, '_')}-H.html`);
         if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== html) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); }
       }
-      return { lines: htmlToLines(html), footnotes: {}, type: 'H', file: 'text.html' };
+      const footnotes = {};
+      return { lines: htmlToLines(html, footnotes), footnotes, type: 'H', file: 'text.html' };
     }
     const t = texts.find(x => x.type === type && /\.pdf$/i.test(x.fileName));
     if (!t) continue;
