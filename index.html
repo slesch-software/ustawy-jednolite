@@ -101,7 +101,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 14px calc(env(safe-area-inset-
 // ======================= USTAWIENIA =======================
 const FB_URL = 'https://www.facebook.com/share/1EHgeVjLH7/';   // profil „Benek Benek”
 const FB_NAME = 'Benek Benek';
-const VERSION = '1.2';
+const VERSION = '1.3';
 // ==========================================================
 
 const $ = s => document.querySelector(s);
@@ -126,6 +126,7 @@ async function loadVer(act, v) {
 }
 const actsSorted = () => Object.values(IDX?.acts || {}).sort((a, b) => a.order - b.order);
 const latest = a => (a.versions || []).at(-1);
+const cleanZal = t => t.replace(/\s*patrz oryginał\s*$/i, '');
 const unitLabel = (u, kind) => u.t === 'zal' ? `Załącznik nr ${u.n}` : u.t === 'art' ? `Art. ${u.n}.` : u.t === 'par' ? `§ ${u.n}.` : u.n;
 const isNew = a => { const l = latest(a); return l && (a.versions.length > 1 || l.changes) && store.get('seen', {})[a.id] !== l.v; };
 const upcoming = a => (a.amendments || []).filter(x => x.date && x.date > TODAY).sort((x, y) => x.date.localeCompare(y.date));
@@ -229,10 +230,14 @@ function unitHTML(a, u, mark, q, ver) {
   }
   const p = u.p || [];
   const body = u.x ? `<span class="x">${hl(p.join(' '), q)}</span>` :
-    p.map((t, i) => `<p>${i === 0 ? `<span class="no">${esc(unitLabel(u))}</span> ${u.t === 'zal' && u.title ? `<b>${hl(u.title, q)}</b></p><p>` : ''}` : ''}${hl(t, q)}</p>`).join('');
+    p.map((t, i) => `<p>${i === 0 ? `<span class="no">${esc(unitLabel(u))}</span> ${u.t === 'zal' && u.title ? `<b>${hl(cleanZal(u.title), q)}</b></p><p>` : ''}` : ''}${hl(u.t === 'zal' ? cleanZal(t) : t, q)}</p>`).join('');
   const first = p.length || u.x ? '' : `<p><span class="no">${esc(unitLabel(u))}</span> ${u.title ? `<b>${esc(u.title)}</b>` : ''}</p>`;
   const lead = u.x ? `<span class="no">${esc(unitLabel(u))}</span> ` : '';
-  return `<div class="u ${cls} ${u.t === 'zal' ? 'zal' : ''}" id="${u.id}">${first}${lead}${body}
+  // załączniki-wzory (formularze, tabele) Sejm publikuje tylko w PDF – w HTML jest „patrz oryginał”
+  const pdfBtn = u.t === 'zal' && ver?.source?.id && (/patrz oryginał/i.test(unitText(u)) || unitText(u).length < 200)
+    ? `<div style="margin-top:8px"><a class="btn" href="https://api.sejm.gov.pl/eli/acts/${esc(ver.source.id)}/text.pdf" target="_blank" rel="noopener">📄 Otwórz załącznik w oryginalnym PDF ↗</a>
+       <div class="note" style="margin-top:4px">Wzór jest drukiem/grafiką – znajdziesz go na końcu dokumentu PDF.</div></div>` : '';
+  return `<div class="u ${cls} ${u.t === 'zal' ? 'zal' : ''}" id="${u.id}">${first}${lead}${body}${pdfBtn}
     <div class="meta">${chips.join('')}
       ${mark === 'chg' || mark === 'rep' ? `<button class="lnk" onclick="showDiff('${a.id}','${u.id}',this)">pokaż różnice</button>` : ''}
       ${u.notes?.length ? `<button class="lnk" onclick="this.parentNode.nextElementSibling.hidden^=1">przypisy (${u.notes.length})</button>` : ''}
