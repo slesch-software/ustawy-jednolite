@@ -18,6 +18,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const API = 'https://api.sejm.gov.pl/eli';
 const KEEP_VERSIONS = 15;
+const FORMAT = 2;           // zmiana sposobu dzielenia tekstu => dane budowane od nowa
 const FIXTURES = process.env.FIXTURES || '';           // tylko do testów
 const TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10);
 
@@ -69,6 +70,81 @@ function cmpEli(a, b) { // DU/2024/1251
 const pubDate = m => (m.promulgation || m.announcementDate || '').slice(0, 10);
 
 // ---------------------------------------------------------------- tekst z PDF i HTML
+// PDF czytany z położeniem i wielkością każdego słowa (pdftotext -bbox-layout):
+// przypisy na dole strony i odnośniki w tekście są pisane mniejszą czcionką – po tym je rozpoznajemy.
+const REF = '⁠';  // znacznik odnośnika do przypisu w treści
+export function pdfLayout(buf) {
+  const tmp = path.join(os.tmpdir(), 'uj-' + crypto.randomBytes(6).toString('hex'));
+  fs.writeFileSync(tmp + '.pdf', buf);
+  try {
+    execFileSync('pdftotext', ['-enc', 'UTF-8', '-q', '-bbox-layout', tmp + '.pdf', tmp + '.html'], { maxBuffer: 1 << 28 });
+    return layoutToText(fs.readFileSync(tmp + '.html', 'utf8'));
+  } finally { fs.rmSync(tmp + '.pdf', { force: true }); fs.rmSync(tmp + '.html', { force: true }); }
+}
+const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+const isMarkerTxt = t => /^\d{1,4}\)$/.test(t);
+
+export function layoutToText(xml) {
+  const pages = xml.split(/<page\b/).slice(1).map(pg => {
+    const lines = [];
+    for (const lm of pg.matchAll(/<line\b[^>]*>([\s\S]*?)<\/line>/g)) {
+      const words = [...lm[1].matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/word>/g)]
+        .map(w => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], h: +w[4] - +w[2], t: decode(w[5]) }));
+      if (words.length) lines.push({ words, y0: Math.min(...words.map(w => w.y0)), y1: Math.max(...words.map(w => w.y1)), x0: Math.min(...words.map(w => w.x0)) });
+    }
+    return lines;
+  });
+  // typowa wysokość słowa w treści
+  const cnt = new Map();
+  for (const p of pages) for (const l of p) for (const w of l.words) { const k = Math.round(w.h * 2) / 2; cnt.set(k, (cnt.get(k) || 0) + w.t.length); }
+  const H = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || 12;
+  const small = l => median(l.words.map(w => w.h)) < 0.86 * H;
+  const lineText = l => {
+    const yb = median(l.words.map(w => w.y1)), hm = median(l.words.map(w => w.h));
+    let s = '';
+    for (const w of l.words) {
+      const sup = isMarkerTxt(w.t) && (w.h < 0.9 * hm || w.y1 < yb - 0.15 * hm);
+      s += sup ? REF + w.t : (s ? ' ' : '') + w.t;
+    }
+    return s.replace(/\s+/g, ' ').trim();
+  };
+  const body = []; const footnotes = {}; let cur = null;
+  for (const lines0 of pages) {
+    const lines = lines0.filter(l => !HEADER_RES.some(r => r.test(lineText(l).replace(new RegExp(REF, 'g'), ''))));
+    const normal = lines.filter(l => !small(l));
+    const bottom = normal.length ? Math.max(...normal.map(l => l.y1)) : Infinity;
+    const zone = lines.filter(l => small(l) && l.y0 >= bottom - 1);
+    // strefa przypisów: numery (indeks górny) i treści
+    const zh = median(zone.flatMap(l => l.words.map(w => w.h)));
+    const markers = [], texts = [];
+    for (const l of zone) {
+      const ws = [...l.words];
+      const isM = w => isMarkerTxt(w.t) && (w.h < 0.92 * zh || zone.length === 1);
+      if (ws.every(isM)) { markers.push(...ws); continue; }
+      const t = { y0: Math.min(...ws.map(w => w.y0)), y1: Math.max(...ws.map(w => w.y1)), x0: Math.min(...ws.map(w => w.x0)), n: null, words: ws };
+      if (isM(ws[0])) { t.n = +ws[0].t.slice(0, -1); t.words = ws.slice(1); }
+      texts.push(t);
+    }
+    for (const m of markers) { // numer przypisu w osobnym wierszu – dopasuj do najbliższego wiersza treści
+      let best = null, bd = Infinity;
+      for (const t of texts) { if (t.n != null) continue; const d = Math.abs(t.y0 - m.y0); if (d < bd && d < (t.y1 - t.y0) * 1.2) { bd = d; best = t; } }
+      if (best) best.n = +m.t.slice(0, -1);
+    }
+    texts.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+    const zoneIsNotes = texts.some(t => t.n != null) || (cur != null && normal.length > 0);
+    const zoneSet = new Set(zoneIsNotes ? zone : []);
+    for (const l of lines) if (!zoneSet.has(l)) body.push(lineText(l));
+    if (!zoneIsNotes) continue;
+    for (const t of texts) {
+      const s = t.words.map(w => w.t).join(' ');
+      if (t.n != null) { cur = t.n; footnotes[cur] = s; }
+      else if (cur != null) footnotes[cur] += ' ' + s;
+    }
+  }
+  for (const k in footnotes) footnotes[k] = footnotes[k].replace(/(\p{Ll})- (\p{Ll})/gu, '$1$2').replace(/\s+/g, ' ').trim();
+  return { body: body.filter(Boolean), footnotes };
+}
+
 function pdfToPages(buf) {
   const tmp = path.join(os.tmpdir(), 'uj-' + crypto.randomBytes(6).toString('hex') + '.pdf');
   fs.writeFileSync(tmp, buf);
@@ -172,7 +248,8 @@ export function noteDates(text) { // daty wejścia w życie wspomniane w przypis
 
 // ---------------------------------------------------------------- podział na jednostki
 const norm = s => s.replace(/[ \s]+/g, ' ').replace(/[–—‑−]/g, '-').replace(/[„”“"]/g, '"').replace(/\s+([,.;:)])/g, '$1').trim();
-const hash = s => crypto.createHash('sha1').update(norm(s)).digest('hex').slice(0, 16);
+// skrót do porównań: bez odstępów, żeby różny podział wierszy w PDF nie dawał fałszywych zmian
+const hash = s => crypto.createHash('sha1').update(norm(s).replace(/\s+/g, '')).digest('hex').slice(0, 16);
 
 export function parseLines(lines, { kind, footnotes = {} }) {
   // łączenie przeniesień wyrazów
@@ -197,7 +274,10 @@ export function parseLines(lines, { kind, footnotes = {} }) {
   void head;
   if (start < 0) start = 0; else start += 1;
 
-  const art = kind === 'ustawa' ? /^Art\.\s*(\d+[a-z]*)\.(?:\s+|$)(.*)$/ : /^§\s*(\d+[a-z]*)\.(?:\s+|$)(.*)$/;
+  // „Art. 5a.”, „Art. 87–99. (uchylone)”, „§ 3.”
+  const art = kind === 'ustawa'
+    ? /^Art\.\s*(\d+[a-z]*(?:\s*[–—-]\s*\d+[a-z]*)?)\.(?:\d{1,4}\))?(?:\s+|$)(.*)$/
+    : /^§\s*(\d+[a-z]*(?:\s*[–—-]\s*\d+[a-z]*)?)\.(?:\d{1,4}\))?(?:\s+|$)(.*)$/;
   const zal = /^Załącznik(?:i)?\s+nr\s+(\d+[a-z]*)\b(.*)$/;
   const hd = /^(DZIAŁ\s+[IVXLC]+[a-z]*|Dział\s+[IVXLC]+[a-z]*|Rozdział\s+\d+[a-z]*)(?:\s+(.*))?$/;
   const paraStart = /^(\d+[a-z]*\.\s|\d+[a-z]*\)\s|[a-z]{1,3}\)\s|[–—-]\s|§\s*\d+[a-z]*\.\s)/;
@@ -218,10 +298,12 @@ export function parseLines(lines, { kind, footnotes = {} }) {
 
   for (let i = start; i < L.length; i++) {
     let l = L[i];
-    if (!cur && !art.test(l) && !hd.test(l) && !zal.test(l)) continue; // przed pierwszym przepisem
     // przypisy w treści
     const refsHere = [];
+    l = l.replace(/\u2060(\d{1,4})\)/g, (m, n) => (refsHere.push(n), '')).replace(/\s+/g, ' ').trim();
     l = l.replace(fnRef, (m, pre, n) => footnotes[n] ? (refsHere.push(n), pre) : m);
+    if (!l) { if (cur) (cur.refs ||= []).push(...refsHere); continue; }
+    if (!cur && !art.test(l) && !hd.test(l) && !zal.test(l)) continue; // przed pierwszym przepisem
 
     let m;
     if (!inAnnex && (m = hd.exec(l))) {
@@ -231,7 +313,8 @@ export function parseLines(lines, { kind, footnotes = {} }) {
     }
     if (!inAnnex && (m = art.exec(l))) {
       pendingHeading = null;
-      begin({ t: kind === 'ustawa' ? 'art' : 'par', id: (kind === 'ustawa' ? 'art-' : 'par-') + m[1], n: m[1], p: m[2] ? [m[2]] : [], refs: refsHere });
+      const n = m[1].replace(/\s*[–—-]\s*/, '–');
+      begin({ t: kind === 'ustawa' ? 'art' : 'par', id: (kind === 'ustawa' ? 'art-' : 'par-') + n.replace('–', '-'), n, p: m[2] ? [m[2]] : [], refs: refsHere });
       continue;
     }
     if ((m = zal.exec(l))) {
@@ -250,6 +333,10 @@ export function parseLines(lines, { kind, footnotes = {} }) {
     else cur.p[cur.p.length - 1] += ' ' + l;
   }
 
+  // punkty i ustępy zapisane w jednym akapicie (np. w HTML) – rozdziel
+  const splitRe = /(?<=[:;])\s+(?=(?:\d+[a-z]*\)|[a-z]{1,2}\)|[–—-])\s)|(?<=[.;:])\s+(?=\d{1,3}[a-z]*\.\s+\p{Lu})/u;
+  for (const u of units) if (u.p) u.p = u.p.flatMap(t => t.split(splitRe)).map(t => t.trim()).filter(Boolean);
+
   for (const u of units) {
     const notes = [...new Set(u.refs || [])].map(n => footnotes[n]).filter(Boolean);
     delete u.refs;
@@ -259,7 +346,7 @@ export function parseLines(lines, { kind, footnotes = {} }) {
       if (dates.length) u.dates = [...new Set(dates)].sort();
     }
     const joined = (u.title || '') + ' ' + u.p.join(' ');
-    if (u.t !== 'h' && /^\((uchylony|uchylona|uchylone|pominięty|pominięta|pominięte)\)\.?$/i.test(u.p.join(' ').trim())) u.x = 1;
+    if (u.t !== 'h' && /^\((uchylony|uchylona|uchylone|uchylonych|pominięty|pominięta|pominięte|pominiętych)\)\.?$/i.test(u.p.join(' ').trim())) u.x = 1;
     u.h = hash(joined);
   }
   return { units: units.filter(u => u.t !== 'h' || u.title || true), basis };
@@ -277,7 +364,7 @@ async function loadText(id, meta, prefer) {
     const t = texts.find(x => x.type === type && /\.pdf$/i.test(x.fileName));
     if (!t) continue;
     const buf = await get(fileUrl(id, type, t.fileName), 'buf');
-    const { body, footnotes } = splitFootnotes(pdfToPages(buf));
+    const { body, footnotes } = pdfLayout(buf);
     return { lines: body, footnotes, type, file: t.fileName };
   }
   return null;
@@ -416,7 +503,12 @@ const eliShort = id => { const [p, y, n] = id.split('/'); return `${p === 'DU' ?
 // ---------------------------------------------------------------- główna pętla
 async function main() {
   const idxPath = path.join(DATA, 'akty.json');
-  const idx = readJSON(idxPath, { acts: {} });
+  let idx = readJSON(idxPath, { acts: {} });
+  if (idx.format !== FORMAT) { // nowy sposób dzielenia tekstu – stare wersje są nieporównywalne, zaczynamy od nowa
+    for (const act of ACTS) fs.rmSync(path.join(DATA, act.id), { recursive: true, force: true });
+    idx = { acts: {} };
+  }
+  idx.format = FORMAT;
   const cache = readJSON(path.join(DATA, 'cache.json'), {});
   const errors = []; const changedActs = [];
   for (const act of ACTS) {
