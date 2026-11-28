@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ustawy Jednolite – przepisy dla kierowców i szkół jazdy</title>
+<meta name="description" content="Aktualne, ujednolicone teksty: Prawo o ruchu drogowym, ustawa o kierujących pojazdami i rozporządzenia o szkoleniu i egzaminowaniu. Zmiany zaznaczone kolorem.">
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ustawy Jednolite">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#18202e;--mut:#5d6b80;--line:#dde3ec;--pri:#0b3d91;--pri2:#1557c0;--acc:#ffc928;
+--add:#e6f6ea;--addb:#2e9d4f;--chg:#fff4d6;--chgb:#d99a00;--del:#fde8e8;--delb:#c93636;--fut:#e8f0ff;--futb:#3466c9;--fs:17px}
+@media (prefers-color-scheme:dark){:root{--bg:#10151e;--card:#182130;--tx:#e6ebf3;--mut:#9aa7ba;--line:#2a3547;--pri:#0b3d91;--pri2:#6fa0ff;
+--add:#173823;--addb:#4cc274;--chg:#3a3015;--chgb:#f0b526;--del:#3f1c1c;--delb:#ff7a7a;--fut:#1b2a48;--futb:#8fb2ff}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--pri2)}
+header{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px #0003}
+header h1{font-size:18px;margin:0;line-height:1.2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.hbtn{background:#ffffff1f;border:0;color:#fff;border-radius:10px;min-width:40px;height:40px;font-size:18px;cursor:pointer;padding:0 10px}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--acc);color:var(--pri);display:grid;place-items:center;font-weight:900;font-size:22px;flex:none}
+main{max-width:860px;margin:0 auto;padding:12px 12px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.act{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;cursor:pointer}
+.act .ic{font-size:28px;line-height:1;flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--bg);border-radius:10px}
+.act h2{font-size:16.5px;margin:0 0 2px;line-height:1.3}
+.act p{margin:2px 0;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;border-radius:99px;padding:2px 9px;background:var(--bg);color:var(--mut);border:1px solid var(--line);white-space:nowrap}
+.chip.new{background:var(--delb);color:#fff;border-color:transparent;font-weight:700}
+.chip.add{background:var(--add);color:var(--addb);border-color:var(--addb)}
+.chip.chg{background:var(--chg);color:var(--chgb);border-color:var(--chgb)}
+.chip.del{background:var(--del);color:var(--delb);border-color:var(--delb)}
+.chip.fut{background:var(--fut);color:var(--futb);border-color:var(--futb)}
+.tabs{display:flex;gap:6px;position:sticky;top:calc(env(safe-area-inset-top) + 60px);z-index:15;background:var(--bg);padding:8px 0;margin:0 -2px}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 4px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none}
+.tab.on{background:var(--pri2);color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.tab.on{color:#0b1220}}
+.tools{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}
+.tools input[type=search]{flex:1;min-width:150px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.on{border-color:var(--pri2);color:var(--pri2);font-weight:700}
+.note{font-size:13.5px;color:var(--mut)}
+.warn{background:var(--chg);border:1px solid var(--chgb);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.info{background:var(--fut);border:1px solid var(--futb);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.law{font-size:var(--fs);line-height:1.6}
+.u{background:var(--card);border:1px solid var(--line);border-left:5px solid transparent;border-radius:12px;padding:10px 12px;margin:8px 0;scroll-margin-top:130px}
+.u.add{border-left-color:var(--addb)} .u.chg{border-left-color:var(--chgb)} .u.rep{border-left-color:var(--delb)}
+.u.hit{outline:2px solid var(--pri2)}
+.u p{margin:.25em 0}
+.u .no{font-weight:800}
+.u .x{color:var(--mut);font-style:italic}
+.u .meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.u .lnk{font-size:12.5px;background:none;border:0;color:var(--pri2);cursor:pointer;padding:2px 0;text-decoration:underline}
+.fn{font-size:13px;color:var(--mut);border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.fn div{margin:3px 0}
+h3.hd{font-size:15px;text-align:center;margin:22px 0 6px;color:var(--pri2);text-transform:none;scroll-margin-top:130px}
+h3.hd small{display:block;color:var(--tx);font-size:15px}
+.zal{font-size:calc(var(--fs) - 2px)}
+mark{background:var(--acc);color:#000;border-radius:3px;padding:0 1px}
+ins{background:var(--add);color:var(--addb);text-decoration:none;border-bottom:2px solid var(--addb);border-radius:2px}
+del{background:var(--del);color:var(--delb);border-radius:2px}
+.diff{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:calc(var(--fs) - 1px)}
+.same{opacity:.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gap{text-align:center;color:var(--mut);font-size:13px}
+.diff .lg{font-size:12px;color:var(--mut);margin-bottom:4px}
+.sec{margin:16px 0 4px;font-size:15px}
+.toc{position:fixed;inset:0;z-index:40;background:#0008;display:none}
+.toc.on{display:block}
+.toc .pan{position:absolute;right:0;top:0;bottom:0;width:min(420px,92vw);background:var(--card);overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 20px}
+.toc a{display:block;padding:7px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--tx);font-size:14px}
+.toc a.h{font-weight:700;color:var(--pri2);padding-top:12px}
+.toc a.a{padding-left:16px;color:var(--mut)}
+.toc .grid{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0 6px}
+.toc .grid a{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:13px}
+.am{padding:10px 0;border-bottom:1px solid var(--line)}
+.am:last-child{border:0}
+.am b{display:block;font-size:14.5px;line-height:1.35}
+footer{max-width:860px;margin:0 auto;padding:10px 14px calc(env(safe-area-inset-bottom) + 24px);color:var(--mut);font-size:12.5px;text-align:center}
+.author{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--tx);font-weight:700;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px 6px 6px;margin:8px 0}
+.author svg{width:28px;height:28px;flex:none}
+.sel{font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);max-width:100%}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.more{display:block;width:100%;margin:10px 0}
+#top{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:30;display:none;border-radius:99px;width:46px;height:46px;font-size:20px;box-shadow:0 2px 10px #0004}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="app"><div class="empty">Ładowanie…</div></main>
+<footer id="ftr"></footer>
+<div class="toc" id="toc" onclick="if(event.target===this)this.classList.remove('on')"><div class="pan" id="tocp"></div></div>
+<button class="btn" id="top" onclick="scrollTo({top:0,behavior:'smooth'})" aria-label="Do góry">↑</button>
+
+<script>
+// ======================= USTAWIENIA =======================
+const FB_URL = 'https://www.facebook.com/';   // ← wstaw link do profilu „Benek Benek”
+const FB_NAME = 'Benek Benek';
+const VERSION = '1.0';
+// ==========================================================
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TODAY = new Date().toISOString().slice(0, 10);
+const fmt = d => d ? d.slice(0, 10).split('-').reverse().join('.') : '';
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let IDX = null; const VCACHE = {};
+
+async function loadIdx() {
+  const r = await fetch('data/akty.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+  if (r && r.ok) return r.json();
+  const c = await fetch('data/akty.json').catch(() => null);  // offline: z pamięci podręcznej
+  return c && c.ok ? c.json() : null;
+}
+async function loadVer(act, v) {
+  const k = act + '/' + v;
+  if (!VCACHE[k]) VCACHE[k] = fetch(`data/${act}/${v}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  return VCACHE[k];
+}
+const actsSorted = () => Object.values(IDX?.acts || {}).sort((a, b) => a.order - b.order);
+const latest = a => (a.versions || []).at(-1);
+const unitLabel = (u, kind) => u.t === 'zal' ? `Załącznik nr ${u.n}` : u.t === 'art' ? `Art. ${u.n}.` : u.t === 'par' ? `§ ${u.n}.` : u.n;
+const isNew = a => { const l = latest(a); return l && (a.versions.length > 1 || l.changes) && store.get('seen', {})[a.id] !== l.v; };
+const upcoming = a => (a.amendments || []).filter(x => x.date && x.date > TODAY).sort((x, y) => x.date.localeCompare(y.date));
+const notIncluded = a => (a.amendments || []).filter(x => !x.included);
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+
+// ----------------------------------------------------------- nagłówek i stopka
+const FB_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#1877F2"/><path fill="#fff" d="M26.6 38V26.2h4l.6-4.6h-4.6v-2.9c0-1.3.4-2.3 2.3-2.3h2.4v-4.1c-.4-.1-1.9-.2-3.5-.2-3.5 0-5.9 2.1-5.9 6v3.5h-4v4.6h4V38z"/></svg>';
+function header(title, sub, back) {
+  $('#hdr').innerHTML = (back ? `<button class="hbtn" onclick="history.length>1?history.back():go('')" aria-label="Wstecz">←</button>` : '<div class="logo">§</div>')
+    + `<h1>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}</h1>`
+    + (back ? '' : `<button class="hbtn" id="inst" style="display:none" onclick="install()">Zainstaluj</button>`)
+    + `<button class="hbtn" onclick="fontSize()" aria-label="Wielkość tekstu">Aa</button>`;
+  if (!back && deferredPrompt) $('#inst').style.display = '';
+}
+function footer() {
+  $('#ftr').innerHTML = `<div>Aplikację utworzył</div>
+  <a class="author" href="${esc(FB_URL)}" target="_blank" rel="noopener">${FB_SVG}${esc(FB_NAME)}</a>
+  <div>Teksty mają charakter informacyjny. Moc prawną mają wyłącznie akty ogłoszone w Dzienniku Ustaw.<br>
+  Dane: API Sejmu RP (ELI, ISAP), sprawdzane codziennie${IDX?.checked ? ` · ostatnio ${new Date(IDX.checked).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''} · wersja ${VERSION}</div>`;
+}
+const FS = [15, 17, 19, 21, 24];
+function fontSize() { const i = (FS.indexOf(store.get('fs', 17)) + 1) % FS.length; store.set('fs', FS[i]); applyFs(); }
+function applyFs() { document.documentElement.style.setProperty('--fs', store.get('fs', 17) + 'px'); }
+
+// ----------------------------------------------------------- strona główna
+function home() {
+  header('Ustawy Jednolite', 'Przepisy dla kierowców i szkół jazdy');
+  const acts = actsSorted();
+  if (!acts.length) { $('#app').innerHTML = `<div class="card empty">Dane nie zostały jeszcze pobrane.<br>Uruchom w GitHubie akcję „Aktualizacja przepisów”.</div>`; return; }
+  $('#app').innerHTML = `<p class="note" style="margin:4px 2px 0">Wybierz akt. Aplikacja codziennie sprawdza, czy w Dzienniku Ustaw pojawiła się zmiana, i zaznacza, co się zmieniło.</p>`
+    + acts.map(a => {
+      const l = latest(a); const up = upcoming(a); const ni = notIncluded(a);
+      const ch = l?.changes; const n = ch ? ch.added.length + ch.changed.length + ch.repealed.length + ch.removed.length : 0;
+      return `<a class="card act" href="#/${a.id}">
+        <div class="ic">${a.icon || '§'}</div>
+        <div style="flex:1;min-width:0"><h2>${esc(a.short)}</h2>
+        <p>${esc(a.title || a.eli)}</p>
+        <div class="chips">
+          ${isNew(a) ? '<span class="chip new">NOWE ZMIANY</span>' : ''}
+          ${l ? `<span class="chip">stan na ${fmt(l.date)}</span>` : ''}
+          ${n ? `<span class="chip chg">${n} ${plural(n, 'zmiana', 'zmiany', 'zmian')} w ostatniej wersji</span>` : ''}
+          ${up.length ? `<span class="chip fut">⏳ zmiana od ${fmt(up[0].date)}</span>` : ''}
+          ${a.kind !== 'ustawa' && ni.length ? `<span class="chip del">${ni.length} ${plural(ni.length, 'zmiana', 'zmiany', 'zmian')} poza tekstem</span>` : ''}
+          ${a.error ? '<span class="chip del">błąd pobierania</span>' : ''}
+        </div></div></a>`;
+    }).join('');
+}
+const plural = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+
+// ----------------------------------------------------------- widok aktu
+let view = { act: null, tab: 'tekst', q: '', only: false, limit: 150 };
+async function actView(id, tab, target) {
+  const a = IDX.acts[id]; if (!a) return go('');
+  const l = latest(a);
+  header(a.short, l ? `${l.label} · stan na ${fmt(l.date)}` : a.eli, true);
+  if (view.act !== id) view = { act: id, tab, q: '', only: false, limit: 150 };
+  view.tab = tab;
+  const tabs = `<nav class="tabs">
+    <a class="tab ${tab === 'tekst' ? 'on' : ''}" href="#/${id}">Tekst</a>
+    <a class="tab ${tab === 'zmiany' ? 'on' : ''}" href="#/${id}/zmiany">Co się zmieniło</a>
+    <a class="tab ${tab === 'akty' ? 'on' : ''}" href="#/${id}/akty">Nowelizacje</a></nav>`;
+  if (!l) { $('#app').innerHTML = tabs + `<div class="card empty">Brak pobranego tekstu.${a.error ? '<br>' + esc(a.error) : ''}</div>`; return; }
+  $('#app').innerHTML = tabs + '<div id="body"><div class="empty">Ładowanie tekstu…</div></div>';
+  const seen = store.get('seen', {}); seen[id] = l.v; store.set('seen', seen);
+  try {
+    if (tab === 'zmiany') await changesTab(a);
+    else if (tab === 'akty') amendTab(a);
+    else await textTab(a, target);
+  } catch (e) { $('#body').innerHTML = `<div class="card empty">Nie udało się wczytać danych (${esc(e.message)}). Sprawdź połączenie z internetem.</div>`; }
+}
+
+function infoBoxes(a) {
+  const l = latest(a); const up = upcoming(a); const ni = notIncluded(a);
+  let h = '';
+  if (a.kind !== 'ustawa' && ni.length)
+    h += `<div class="warn">⚠️ ${ni.length} ${plural(ni.length, 'rozporządzenie zmieniające nie jest', 'rozporządzenia zmieniające nie są', 'rozporządzeń zmieniających nie jest')} wpisane w ten tekst (dla rozporządzeń nie ma oficjalnego tekstu ujednoliconego). <a href="#/${a.id}/akty">Zobacz zmiany →</a></div>`;
+  if (up.length) h += `<div class="info">⏳ Nadchodzące zmiany: ${up.map(x => `<b>${fmt(x.date)}</b>`).join(', ')}. Przepisy, których dotyczą, mają w tekście oznaczenie „wchodzi w życie”. <a href="#/${a.id}/akty">Szczegóły →</a></div>`;
+  return h;
+}
+
+function unitText(u) { return (u.title ? u.title + ' ' : '') + (u.p || []).join(' '); }
+function hl(s, q) {
+  const e = esc(s); if (!q) return e;
+  const fq = fold(q); const fs = fold(s); let out = '', i = 0, k;
+  if (fq.length < 2) return e;
+  while ((k = fs.indexOf(fq, i)) >= 0) { out += esc(s.slice(i, k)) + '<mark>' + esc(s.slice(k, k + q.length)) + '</mark>'; i = k + q.length; }
+  return out + esc(s.slice(i));
+}
+function unitHTML(a, u, mark, q, ver) {
+  if (u.t === 'h') return `<h3 class="hd" id="${u.id}">${esc(u.n)}${u.title ? `<small>${hl(u.title, q)}</small>` : ''}</h3>`;
+  const cls = mark === 'add' ? 'add' : mark === 'chg' ? 'chg' : mark === 'rep' ? 'rep' : '';
+  const chips = [];
+  if (mark === 'add') chips.push(`<span class="chip add">NOWY od wersji ${fmt(ver.date)}</span>`);
+  if (mark === 'chg') chips.push(`<span class="chip chg">ZMIENIONY w wersji ${fmt(ver.date)}</span>`);
+  if (mark === 'rep') chips.push(`<span class="chip del">UCHYLONY w wersji ${fmt(ver.date)}</span>`);
+  for (const d of u.dates || []) {
+    if (d > TODAY) chips.push(`<span class="chip fut">⏳ wchodzi w życie ${fmt(d)}</span>`);
+    else if (daysAgo(d) <= 120) chips.push(`<span class="chip">obowiązuje od ${fmt(d)}</span>`);
+  }
+  const p = u.p || [];
+  const body = u.x ? `<span class="x">${hl(p.join(' '), q)}</span>` :
+    p.map((t, i) => `<p>${i === 0 ? `<span class="no">${esc(unitLabel(u))}</span> ${u.t === 'zal' && u.title ? `<b>${hl(u.title, q)}</b></p><p>` : ''}` : ''}${hl(t, q)}</p>`).join('');
+  const first = p.length || u.x ? '' : `<p><span class="no">${esc(unitLabel(u))}</span> ${u.title ? `<b>${esc(u.title)}</b>` : ''}</p>`;
+  const lead = u.x ? `<span class="no">${esc(unitLabel(u))}</span> ` : '';
+  return `<div class="u ${cls} ${u.t === 'zal' ? 'zal' : ''}" id="${u.id}">${first}${lead}${body}
+    <div class="meta">${chips.join('')}
+      ${mark === 'chg' || mark === 'rep' ? `<button class="lnk" onclick="showDiff('${a.id}','${u.id}',this)">pokaż różnice</button>` : ''}
+      ${u.notes?.length ? `<button class="lnk" onclick="this.parentNode.nextElementSibling.hidden^=1">przypisy (${u.notes.length})</button>` : ''}
+      <button class="lnk" onclick="share('${a.id}','${u.id}')">udostępnij</button>
+    </div>${u.notes?.length ? `<div class="fn" hidden>${u.notes.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}</div>`;
+}
+const daysAgo = d => (Date.now() - new Date(d).getTime()) / 864e5;
+
+async function textTab(a, target) {
+  const l = latest(a); const doc = await loadVer(a.id, l.v);
+  const ch = l.changes || { added: [], changed: [], repealed: [], removed: [] };
+  const markOf = id => ch.added.includes(id) ? 'add' : ch.changed.includes(id) ? 'chg' : ch.repealed.includes(id) ? 'rep' : '';
+  const nChg = ch.added.length + ch.changed.length + ch.repealed.length;
+  $('#body').innerHTML = infoBoxes(a) + `
+    <div class="tools">
+      <input type="search" id="q" placeholder="Szukaj w tekście (np. pas ruchu, art. 22)" value="${esc(view.q)}" enterkeyhint="search">
+      <button class="btn" onclick="openToc()">☰ Spis</button>
+      ${nChg ? `<button class="btn ${view.only ? 'on' : ''}" id="only">Tylko zmienione (${nChg})</button>` : ''}
+    </div>
+    <div class="note" id="cnt"></div><div class="law" id="law"></div>`;
+  const render = () => {
+    const q = view.q.trim(); const fq = fold(q);
+    let list = doc.units;
+    const artQ = /^(art\.?|§)\s*(\d+[a-z]*)$/i.exec(q);
+    if (artQ) list = list.filter(u => u.t !== 'h' && u.n === artQ[2].toLowerCase());
+    else if (fq.length >= 2) list = list.filter(u => u.t !== 'h' && fold(unitText(u)).includes(fq));
+    if (view.only) list = list.filter(u => markOf(u.id));
+    const filtered = list !== doc.units;
+    $('#cnt').textContent = filtered ? `Znaleziono: ${list.filter(u => u.t !== 'h').length}` : '';
+    const shown = list.slice(0, view.limit);
+    $('#law').innerHTML = (shown.length ? shown.map(u => unitHTML(a, u, markOf(u.id), artQ ? '' : q, l)).join('') : '<div class="empty">Nic nie znaleziono.</div>')
+      + (list.length > view.limit ? `<button class="btn more" onclick="view.limit+=300;RENDER()">Pokaż dalej (${list.length - view.limit})</button>` : '')
+      + sourceNote(a, l);
+  };
+  RENDER = render;
+  let t; $('#q').oninput = e => { clearTimeout(t); t = setTimeout(() => { view.q = e.target.value; view.limit = 150; render(); }, 250); };
+  if ($('#only')) $('#only').onclick = () => { view.only = !view.only; $('#only').classList.toggle('on', view.only); render(); };
+  if (target) { const i = doc.units.findIndex(u => u.id === target); if (i >= view.limit) view.limit = i + 50; }
+  render();
+  TOC = doc.units;
+  if (target) setTimeout(() => { const el = document.getElementById(target); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 2500); } }, 50);
+}
+function sourceNote(a, l) {
+  return `<div class="card note">Źródło: ${esc(l.source?.desc || '')}${l.source?.url ? ` – <a href="${esc(l.source.url)}" target="_blank" rel="noopener">ISAP</a>` : ''}.
+  ${l.basis ? `<br>Opracowano na podstawie: ${esc(l.basis)}` : ''}
+  ${a.tj ? `<br>Ostatni tekst jednolity: <a href="${esc(a.tj.url)}" target="_blank" rel="noopener">${esc(a.tj.title)}</a>` : ''}
+  <br>Wersja pobrana: ${fmt(l.found)} · przepisów: ${l.count}</div>`;
+}
+
+let TOC = [], RENDER = () => {};
+function openToc() {
+  const a = IDX.acts[view.act];
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center"><b>Spis treści</b><button class="btn" onclick="$('#toc').classList.remove('on')">✕</button></div>`;
+  let grid = [];
+  const flush = () => { if (grid.length) html += `<div class="grid">${grid.join('')}</div>`; grid = []; };
+  for (const u of TOC) {
+    if (u.t === 'h') { flush(); html += `<a class="h" href="#/${a.id}/${u.id}" onclick="$('#toc').classList.remove('on')">${esc(u.n)}${u.title ? ' – ' + esc(u.title) : ''}</a>`; }
+    else if (u.t === 'zal') { flush(); html += `<a class="a" href="#/${a.id}/${u.id}" onclick="$('#toc').classList.remove('on')">Załącznik nr ${esc(u.n)} ${esc((u.title || '').slice(0, 80))}</a>`; }
+    else grid.push(`<a href="#/${a.id}/${u.id}" onclick="$('#toc').classList.remove('on')">${u.t === 'art' ? 'art. ' : '§ '}${esc(u.n)}</a>`);
+  }
+  flush();
+  $('#tocp').innerHTML = html; $('#toc').classList.add('on');
+}
+
+// ----------------------------------------------------------- różnice (słowo po słowie)
+function tokens(s) { return s.match(/\S+|\s+/g) || []; }
+function wordDiff(a, b) {
+  const A = tokens(a), B = tokens(b);
+  let s = 0; while (s < A.length && s < B.length && A[s] === B[s]) s++;
+  let e = 0; while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
+  const a1 = A.slice(s, A.length - e), b1 = B.slice(s, B.length - e);
+  const pre = esc(A.slice(0, s).join('')), post = esc(A.slice(A.length - e).join(''));
+  const n = a1.length, m = b1.length;
+  if (n * m > 4e6) return pre + `<del>${esc(a1.join(''))}</del><ins>${esc(b1.join(''))}</ins>` + post;
+  const W = m + 1; const dp = new Uint16Array((n + 1) * (m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i * W + j] = a1[i] === b1[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+  let out = '', i = 0, j = 0, D = '', I = '';
+  const fl = () => { if (D) out += `<del>${esc(D)}</del>`; if (I) out += `<ins>${esc(I)}</ins>`; D = I = ''; };
+  while (i < n && j < m) {
+    if (a1[i] === b1[j]) { fl(); out += esc(a1[i]); i++; j++; }
+    else if (dp[(i + 1) * W + j] >= dp[i * W + j + 1]) D += a1[i++]; else I += b1[j++];
+  }
+  while (i < n) D += a1[i++]; while (j < m) I += b1[j++]; fl();
+  return pre + out + post;
+}
+// porównanie akapit po akapicie: niezmienione akapity są zwijane, zmienione pokazane słowo po słowie
+function paraDiff(op, np) {
+  const k = s => s.replace(/\s+/g, ' ').trim();
+  const A = op.map(k), B = np.map(k), n = A.length, m = B.length;
+  if (n * m > 2e6) return `<p>${wordDiff(A.join(' '), B.join(' '))}</p>`;
+  const W = m + 1, dp = new Uint16Array((n + 1) * W);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i * W + j] = A[i] === B[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+  const parts = []; let i = 0, j = 0, D = [], I = [], same = [];
+  const flushSame = () => {
+    if (!same.length) return;
+    if (same.length <= 2) same.forEach(s => parts.push(`<p class="same">${esc(s)}</p>`));
+    else parts.push(`<p class="same">${esc(same[0])}</p><p class="gap">⋯ ${same.length - 2} ${plural(same.length - 2, 'akapit', 'akapity', 'akapitów')} bez zmian ⋯</p><p class="same">${esc(same.at(-1))}</p>`);
+    same = [];
+  };
+  const flushChg = () => {
+    if (!D.length && !I.length) return; flushSame();
+    parts.push(`<p>${D.length && I.length ? wordDiff(D.join(' '), I.join(' ')) : D.length ? `<del>${esc(D.join(' '))}</del>` : `<ins>${esc(I.join(' '))}</ins>`}</p>`);
+    D = []; I = [];
+  };
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { flushChg(); same.push(B[j]); i++; j++; }
+    else if (dp[(i + 1) * W + j] >= dp[i * W + j + 1]) D.push(A[i++]); else I.push(B[j++]);
+  }
+  while (i < n) D.push(A[i++]); while (j < m) I.push(B[j++]);
+  flushChg(); flushSame();
+  if (parts.length && !/<(ins|del)>/.test(parts.join(''))) return '<p class="note">Różnice dotyczą tylko odstępów lub znaków interpunkcyjnych.</p>';
+  return parts.join('');
+}
+const unitParas = u => u ? [...(u.title ? [u.title] : []), ...(u.p || [])] : [];
+async function showDiff(actId, uid, btn) {
+  const box = btn.closest('.u'); const ex = box.querySelector('.diff');
+  if (ex) { ex.remove(); btn.textContent = 'pokaż różnice'; return; }
+  const a = IDX.acts[actId]; const vs = a.versions; const cur = vs.at(-1), prev = vs.at(-2);
+  if (!prev) return;
+  const [o, n] = await Promise.all([loadVer(actId, prev.v), loadVer(actId, cur.v)]);
+  const ou = o.units.find(u => u.id === uid), nu = n.units.find(u => u.id === uid);
+  const d = document.createElement('div'); d.className = 'diff';
+  d.innerHTML = `<div class="lg">Porównanie: ${fmt(prev.date)} → ${fmt(cur.date)} · <del>usunięte</del> <ins>dodane</ins></div>` + paraDiff(unitParas(ou), unitParas(nu));
+  box.insertBefore(d, box.querySelector('.meta')); btn.textContent = 'ukryj różnice';
+}
+function compareUnits(A0, B0) {
+  const A = new Map(A0.filter(u => u.t !== 'h').map(u => [u.id, u])), B = new Map(B0.filter(u => u.t !== 'h').map(u => [u.id, u]));
+  const r = { added: [], changed: [], repealed: [], removed: [] };
+  for (const [id, u] of B) { const o = A.get(id); if (!o) r.added.push(id); else if (o.h !== u.h) (u.x && !o.x ? r.repealed : r.changed).push(id); }
+  for (const id of A.keys()) if (!B.has(id)) r.removed.push(id);
+  return r;
+}
+
+// ----------------------------------------------------------- zakładka „Co się zmieniło”
+async function changesTab(a) {
+  const vs = a.versions || [];
+  if (vs.length < 2) {
+    $('#body').innerHTML = infoBoxes(a) + `<div class="card">To pierwsza pobrana wersja tego aktu (${fmt(vs[0]?.date)}). Gdy w Dzienniku Ustaw pojawi się zmiana, aplikacja pobierze nowy tekst i pokaże tutaj różnice.
+      ${a.kind !== 'ustawa' ? `<br><br>Zmiany wprowadzone późniejszymi rozporządzeniami znajdziesz w zakładce <a href="#/${a.id}/akty">Nowelizacje</a>.` : ''}</div>`;
+    return;
+  }
+  const fromI = Math.min(view.from ?? vs.length - 2, vs.length - 2), toI = Math.max(view.to ?? vs.length - 1, fromI + 1);
+  const opt = (sel, lim) => vs.map((v, i) => `<option value="${i}" ${i === sel ? 'selected' : ''} ${lim(i) ? '' : 'disabled'}>${fmt(v.date)} – ${esc(v.label)}</option>`).join('');
+  const [o, n] = await Promise.all([loadVer(a.id, vs[fromI].v), loadVer(a.id, vs[toI].v)]);
+  const c = compareUnits(o.units, n.units);
+  const O = new Map(o.units.map(u => [u.id, u])), N = new Map(n.units.map(u => [u.id, u]));
+  const item = (u, inner, cls) => `<div class="u ${cls}"><div><a href="#/${a.id}/${u.id}" class="no">${esc(unitLabel(u))}</a></div><div class="law">${inner}</div>
+    ${u.notes?.length ? `<div class="fn">${u.notes.map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</div>`;
+  const sec = (title, ids, f) => ids.length ? `<h3 class="sec">${title} (${ids.length})</h3>` + ids.map(f).join('') : '';
+  const total = c.added.length + c.changed.length + c.repealed.length + c.removed.length;
+  $('#body').innerHTML = infoBoxes(a) + `<div class="card">
+    <div class="note">Porównaj wersje:</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px">
+      <select class="sel" id="vf">${opt(fromI, i => i < toI)}</select><span>→</span><select class="sel" id="vt">${opt(toI, i => i > fromI)}</select></div>
+    <div class="chips" style="margin-top:8px">
+      <span class="chip add">nowe: ${c.added.length}</span><span class="chip chg">zmienione: ${c.changed.length}</span>
+      <span class="chip del">uchylone: ${c.repealed.length + c.removed.length}</span></div>
+    <div class="note" style="margin-top:6px"><del>tekst usunięty</del> · <ins>tekst dodany</ins></div></div>`
+    + (total ? '' : '<div class="card empty">Brak różnic w treści przepisów.</div>')
+    + sec('🟢 Nowe przepisy', c.added, id => item(N.get(id), esc(unitText(N.get(id))), 'add'))
+    + sec('🟡 Zmienione przepisy', c.changed, id => item(N.get(id), paraDiff(unitParas(O.get(id)), unitParas(N.get(id))), 'chg'))
+    + sec('🔴 Uchylone przepisy', c.repealed, id => item(N.get(id), `<del>${esc(unitText(O.get(id)))}</del>`, 'rep'))
+    + sec('🔴 Usunięte z tekstu', c.removed, id => item(O.get(id), `<del>${esc(unitText(O.get(id)))}</del>`, 'rep'));
+  $('#vf').onchange = e => { view.from = +e.target.value; view.to = toI; changesTab(a); };
+  $('#vt').onchange = e => { view.to = +e.target.value; view.from = fromI; changesTab(a); };
+}
+
+// ----------------------------------------------------------- zakładka „Nowelizacje”
+function amendTab(a) {
+  const am = (a.amendments || []).slice().sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  const st = x => {
+    const c = [];
+    if (x.date && x.date > TODAY) c.push(`<span class="chip fut">⏳ wejdzie w życie ${fmt(x.date)}</span>`);
+    else if (x.date) c.push(`<span class="chip">w życiu od ${fmt(x.date)}</span>`);
+    if (a.kind !== 'ustawa') c.push(x.included ? '<span class="chip add">uwzględniona w tekście</span>' : '<span class="chip del">nie jest wpisana w tekst – przeczytaj</span>');
+    else if (x.included) c.push('<span class="chip add">w tekście ujednoliconym</span>');
+    return c.join('');
+  };
+  $('#body').innerHTML = infoBoxes(a) + `<div class="card">
+    <div class="note">${a.tj ? `Nowelizacje od ostatniego tekstu jednolitego (<a href="${esc(a.tj.url)}" target="_blank" rel="noopener">${esc(eliShort(a.tj.id))}</a>, ogłoszony ${fmt(a.tj.pub)}).` : 'Akty zmieniające ten akt.'}
+    ${a.kind === 'ustawa' ? ' Wszystkie są już wpisane w tekst ujednolicony – zmienione przepisy mają przypisy z informacją, czym je zmieniono.' : ' Dla rozporządzeń nie ma oficjalnego tekstu ujednoliconego, więc treść zmian trzeba przeczytać w samym rozporządzeniu zmieniającym.'}</div></div>
+    <div class="card">${am.length ? am.map(x => `<div class="am"><b>${esc(x.title)}</b>
+      <div class="note">${esc(eliShort(x.id))}${x.pub ? ` · ogłoszono ${fmt(x.pub)}` : ''}</div>
+      <div class="chips">${st(x)}</div>
+      <div style="margin-top:6px"><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Otwórz w ISAP ↗</a></div></div>`).join('') : '<div class="empty">Brak nowelizacji od ostatniego tekstu jednolitego.</div>'}</div>
+    <div class="card note">Akt: <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><br>Status w ISAP: ${esc(a.status || '')}</div>`;
+}
+const eliShort = id => { const [p, y, n] = id.split('/'); return `${p === 'DU' ? 'Dz.U.' : 'M.P.'} ${y} poz. ${n}`; };
+
+// ----------------------------------------------------------- udostępnianie, instalacja
+function share(actId, uid) {
+  const a = IDX.acts[actId]; const url = location.href.split('#')[0] + `#/${actId}/${uid}`;
+  const title = `${a.short} – ${uid.replace('art-', 'art. ').replace('par-', '§ ').replace('zal-', 'załącznik nr ')}`;
+  if (navigator.share) navigator.share({ title, url }).catch(() => {});
+  else navigator.clipboard?.writeText(url).then(() => alertMsg('Link skopiowany'));
+}
+function alertMsg(t) { const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:99px;z-index:99'; document.body.append(d); setTimeout(() => d.remove(), 1800); }
+let deferredPrompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; const b = $('#inst'); if (b) b.style.display = ''; });
+async function install() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('#inst').style.display = 'none'; }
+addEventListener('scroll', () => { $('#top').style.display = scrollY > 900 ? 'block' : 'none'; }, { passive: true });
+
+// ----------------------------------------------------------- nawigacja
+function go(h) { location.hash = h ? '#/' + h : ''; }
+async function route() {
+  $('#toc').classList.remove('on');
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (!parts.length) { home(); scrollTo(0, 0); }
+  else {
+    const [id, x] = parts; const tab = x === 'zmiany' ? 'zmiany' : x === 'akty' ? 'akty' : 'tekst';
+    const target = x && tab === 'tekst' ? x : null;
+    if (target && view.act === id && view.tab === 'tekst' && document.getElementById(target)) {
+      const el = document.getElementById(target); el.scrollIntoView({ block: 'start' }); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 2500);
+    } else { await actView(id, tab, target); if (!target) scrollTo(0, 0); }
+  }
+  footer();
+}
+addEventListener('hashchange', route);
+(async () => {
+  applyFs();
+  IDX = await loadIdx();
+  if (!IDX) { header('Ustawy Jednolite', 'Przepisy dla kierowców i szkół jazdy'); $('#app').innerHTML = '<div class="card empty">Nie udało się pobrać danych. Sprawdź połączenie z internetem.</div>'; footer(); return; }
+  route();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

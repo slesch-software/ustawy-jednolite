@@ -1,0 +1,7 @@
+[
+  { "id": "prd",   "eli": "DU/1997/602",  "kind": "ustawa",         "icon": "🚦", "short": "Prawo o ruchu drogowym" },
+  { "id": "kier",  "eli": "DU/2011/151",  "kind": "ustawa",         "icon": "🪪", "short": "Ustawa o kierujących pojazdami" },
+  { "id": "szkol", "eli": "DU/2016/280",  "kind": "rozporzadzenie", "icon": "🎓", "short": "Szkolenie kandydatów na kierowców, instruktorów i wykładowców" },
+  { "id": "egz",   "eli": "DU/2023/2659", "kind": "rozporzadzenie", "icon": "📝", "short": "Egzaminowanie kierowców i egzaminatorów" },
+  { "id": "instr", "eli": "DU/2019/1200", "kind": "rozporzadzenie", "icon": "👨‍🏫", "short": "Uprawnienia instruktorów i wykładowców" }
+]

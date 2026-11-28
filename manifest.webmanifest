@@ -1,0 +1,16 @@
+{
+  "name": "Ustawy Jednolite – przepisy dla kierowców i szkół jazdy",
+  "short_name": "Ustawy Jednolite",
+  "description": "Aktualne teksty Prawa o ruchu drogowym, ustawy o kierujących pojazdami i rozporządzeń z zaznaczonymi zmianami.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b3d91",
+  "theme_color": "#0b3d91",
+  "lang": "pl",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
