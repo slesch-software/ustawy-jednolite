@@ -18,7 +18,8 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const API = 'https://api.sejm.gov.pl/eli';
 const KEEP_VERSIONS = 15;
-const FORMAT = 2;           // zmiana sposobu dzielenia tekstu => dane budowane od nowa
+const FORMAT = 2;
+const SAVE_SOURCES = true;    // tymczasowo: zapis PDF-ów do data/_zrodla           // zmiana sposobu dzielenia tekstu => dane budowane od nowa
 const FIXTURES = process.env.FIXTURES || '';           // tylko do testów
 const TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10);
 
@@ -364,6 +365,10 @@ async function loadText(id, meta, prefer) {
     const t = texts.find(x => x.type === type && /\.pdf$/i.test(x.fileName));
     if (!t) continue;
     const buf = await get(fileUrl(id, type, t.fileName), 'buf');
+    if (SAVE_SOURCES) { // kopia pobranego PDF – do sprawdzania poprawności odczytu
+      const p = path.join(DATA, '_zrodla', `${id.replace(/\//g, '_')}-${type}.pdf`);
+      if (!fs.existsSync(p) || !fs.readFileSync(p).equals(buf)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, buf); }
+    }
     const { body, footnotes } = pdfLayout(buf);
     return { lines: body, footnotes, type, file: t.fileName };
   }
