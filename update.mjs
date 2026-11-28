@@ -18,7 +18,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const API = 'https://api.sejm.gov.pl/eli';
 const KEEP_VERSIONS = 15;
-const FORMAT = 2;
+const FORMAT = 3;
 const SAVE_SOURCES = true;    // tymczasowo: zapis PDF-ów do data/_zrodla           // zmiana sposobu dzielenia tekstu => dane budowane od nowa
 const FIXTURES = process.env.FIXTURES || '';           // tylko do testów
 const TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10);
@@ -73,7 +73,8 @@ const pubDate = m => (m.promulgation || m.announcementDate || '').slice(0, 10);
 // ---------------------------------------------------------------- tekst z PDF i HTML
 // PDF czytany z położeniem i wielkością każdego słowa (pdftotext -bbox-layout):
 // przypisy na dole strony i odnośniki w tekście są pisane mniejszą czcionką – po tym je rozpoznajemy.
-const REF = '⁠';  // znacznik odnośnika do przypisu w treści
+const REF = '\u2060';  // znacznik odnośnika do przypisu w treści
+const MARGIN = '\u2061'; // znacznik dopisku z marginesu
 export function pdfLayout(buf) {
   const tmp = path.join(os.tmpdir(), 'uj-' + crypto.randomBytes(6).toString('hex'));
   fs.writeFileSync(tmp + '.pdf', buf);
@@ -109,12 +110,26 @@ export function layoutToText(xml) {
     }
     return s.replace(/\s+/g, ' ').trim();
   };
+  // główna kolumna tekstu – to, co wystaje poza nią małą czcionką, to dopiski na marginesie
+  const xs0 = [], xs1 = [];
+  for (const p of pages) for (const l of p) if (!small(l) && l.words.length > 3) { xs0.push(l.x0); xs1.push(Math.max(...l.words.map(w => w.x1))); }
+  xs0.sort((a, b) => a - b); xs1.sort((a, b) => a - b);
+  const colL = xs0[Math.floor(xs0.length * 0.05)] ?? 0, colR = xs1[Math.floor(xs1.length * 0.95)] ?? 1e9;
+  const isMargin = l => small(l) && (Math.max(...l.words.map(w => w.x1)) < colL - 2 || l.x0 > colR + 2);
+
   const body = []; const footnotes = {}; let cur = null;
   for (const lines0 of pages) {
-    const lines = lines0.filter(l => !HEADER_RES.some(r => r.test(lineText(l).replace(new RegExp(REF, 'g'), ''))));
-    const normal = lines.filter(l => !small(l));
+    const lines1 = lines0.filter(l => !HEADER_RES.some(r => r.test(lineText(l).replace(new RegExp(REF, 'g'), ''))));
+    // dopiski na marginesie: łączymy sąsiednie wiersze w jedną notatkę i wstawiamy ją w miejscu wystąpienia
+    const lines = []; let mg = null;
+    for (const l of lines1) {
+      if (isMargin(l)) { const t = l.words.map(w => w.t).join(' '); if (mg) mg.t += ' ' + t; else { mg = { margin: true, t }; lines.push(mg); } }
+      else { mg = null; lines.push(l); }
+    }
+    const real = lines.filter(l => !l.margin);
+    const normal = real.filter(l => !small(l));
     const bottom = normal.length ? Math.max(...normal.map(l => l.y1)) : Infinity;
-    const zone = lines.filter(l => small(l) && l.y0 >= bottom - 1);
+    const zone = real.filter(l => small(l) && l.y0 >= bottom - 1);
     // strefa przypisów: numery (indeks górny) i treści
     const zh = median(zone.flatMap(l => l.words.map(w => w.h)));
     const markers = [], texts = [];
@@ -134,7 +149,7 @@ export function layoutToText(xml) {
     texts.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
     const zoneIsNotes = texts.some(t => t.n != null) || (cur != null && normal.length > 0);
     const zoneSet = new Set(zoneIsNotes ? zone : []);
-    for (const l of lines) if (!zoneSet.has(l)) body.push(lineText(l));
+    for (const l of lines) if (!zoneSet.has(l)) body.push(l.margin ? MARGIN + l.t.replace(/(\p{Ll})- (\p{Ll})/gu, '$1$2') : lineText(l));
     if (!zoneIsNotes) continue;
     for (const t of texts) {
       const s = t.words.map(w => w.t).join(' ');
@@ -244,6 +259,8 @@ export function noteDates(text) { // daty wejścia w życie wspomniane w przypis
     const mo = MONTHS[m[2].toLowerCase()];
     if (mo) out.push(`${m[3]}-${String(mo).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`);
   }
+  const re2 = /(?:wejdzie|wejdą|wchodzi|wchodzą|weszła|weszły|wszedł|obowiązuje|obowiązują)[^.]{0,40}?\bz\s*(?:dn\.|dniem)\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/giu;
+  while ((m = re2.exec(text))) out.push(`${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
   return out;
 }
 
@@ -299,6 +316,12 @@ export function parseLines(lines, { kind, footnotes = {} }) {
 
   for (let i = start; i < L.length; i++) {
     let l = L[i];
+    if (l.startsWith(MARGIN)) { // dopisek z marginesu
+      const t = l.slice(1).trim();
+      if (/^Opracowano na podstawie/i.test(t)) { if (!basis) basis = t.replace(/^Opracowano na podstawie:?\s*/i, ''); }
+      else if (cur) (cur.margin ||= []).push(t);
+      continue;
+    }
     // przypisy w treści
     const refsHere = [];
     l = l.replace(/\u2060(\d{1,4})\)/g, (m, n) => (refsHere.push(n), '')).replace(/\s+/g, ' ').trim();
@@ -339,8 +362,8 @@ export function parseLines(lines, { kind, footnotes = {} }) {
   for (const u of units) if (u.p) u.p = u.p.flatMap(t => t.split(splitRe)).map(t => t.trim()).filter(Boolean);
 
   for (const u of units) {
-    const notes = [...new Set(u.refs || [])].map(n => footnotes[n]).filter(Boolean);
-    delete u.refs;
+    const notes = [...new Set(u.refs || [])].map(n => footnotes[n]).filter(Boolean).concat(u.margin || []);
+    delete u.refs; delete u.margin;
     if (notes.length) {
       u.notes = notes;
       const dates = notes.flatMap(noteDates);
