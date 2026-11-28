@@ -101,7 +101,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 14px calc(env(safe-area-inset-
 // ======================= USTAWIENIA =======================
 const FB_URL = 'https://www.facebook.com/share/1EHgeVjLH7/';   // profil „Benek Benek”
 const FB_NAME = 'Benek Benek';
-const VERSION = '1.0';
+const VERSION = '1.1';
 // ==========================================================
 
 const $ = s => document.querySelector(s);
@@ -201,6 +201,7 @@ function infoBoxes(a) {
   let h = '';
   if (a.kind !== 'ustawa' && ni.length)
     h += `<div class="warn">⚠️ ${ni.length} ${plural(ni.length, 'rozporządzenie zmieniające nie jest', 'rozporządzenia zmieniające nie są', 'rozporządzeń zmieniających nie jest')} wpisane w ten tekst (dla rozporządzeń nie ma oficjalnego tekstu ujednoliconego). <a href="#/${a.id}/akty">Zobacz zmiany →</a></div>`;
+  if (a.kind === 'ustawa') h += `<div class="note" style="margin:6px 2px">Oznaczenia Kancelarii Sejmu: <b>[tekst w nawiasie kwadratowym]</b> – obecne brzmienie, które przestanie obowiązywać; <b>&lt;tekst w nawiasie ostrym&gt;</b> – nowe brzmienie, które wejdzie w życie w dniu podanym w przypisie.</div>`;
   if (up.length) h += `<div class="info">⏳ Nadchodzące zmiany: ${up.map(x => `<b>${fmt(x.date)}</b>`).join(', ')}. Przepisy, których dotyczą, mają w tekście oznaczenie „wchodzi w życie”. <a href="#/${a.id}/akty">Szczegóły →</a></div>`;
   return h;
 }

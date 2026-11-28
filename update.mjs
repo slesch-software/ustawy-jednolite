@@ -18,7 +18,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const API = 'https://api.sejm.gov.pl/eli';
 const KEEP_VERSIONS = 15;
-const FORMAT = 3;
+const FORMAT = 5;
 const SAVE_SOURCES = true;    // tymczasowo: zapis PDF-ów do data/_zrodla           // zmiana sposobu dzielenia tekstu => dane budowane od nowa
 const FIXTURES = process.env.FIXTURES || '';           // tylko do testów
 const TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10);
@@ -88,11 +88,22 @@ const isMarkerTxt = t => /^\d{1,4}\)$/.test(t);
 
 export function layoutToText(xml) {
   const pages = xml.split(/<page\b/).slice(1).map(pg => {
-    const lines = [];
+    const lines = []; lines.height = +(/height="([\d.]+)"/.exec(pg)?.[1] || 842);
     for (const lm of pg.matchAll(/<line\b[^>]*>([\s\S]*?)<\/line>/g)) {
       const words = [...lm[1].matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/word>/g)]
         .map(w => ({ x0: +w[1], y0: +w[2], x1: +w[3], y1: +w[4], h: +w[4] - +w[2], t: decode(w[5]) }));
-      if (words.length) lines.push({ words, y0: Math.min(...words.map(w => w.y0)), y1: Math.max(...words.map(w => w.y1)), x0: Math.min(...words.map(w => w.x0)) });
+      if (!words.length) continue;
+      const ln = { words, y0: Math.min(...words.map(w => w.y0)), y1: Math.max(...words.map(w => w.y1)), x0: Math.min(...words.map(w => w.x0)) };
+      // tekst wyjustowany z dużymi odstępami bywa pocięty na osobne „wiersze” – sklej te z tej samej linii
+      const prev = lines[lines.length - 1];
+      if (prev) {
+        const hp = median(prev.words.map(w => w.h)), hc = median(words.map(w => w.h));
+        const px1 = Math.max(...prev.words.map(w => w.x1));
+        if (Math.abs(prev.y0 - ln.y0) < 0.3 * hp && Math.abs(prev.y1 - ln.y1) < 0.3 * hp && Math.abs(hp - hc) < 0.15 * hp && ln.x0 > px1 - 1 && ln.x0 - px1 < 120) {
+          prev.words.push(...words); continue;
+        }
+      }
+      lines.push(ln);
     }
     return lines;
   });
@@ -101,13 +112,18 @@ export function layoutToText(xml) {
   for (const p of pages) for (const l of p) for (const w of l.words) { const k = Math.round(w.h * 2) / 2; cnt.set(k, (cnt.get(k) || 0) + w.t.length); }
   const H = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || 12;
   const small = l => median(l.words.map(w => w.h)) < 0.86 * H;
+  // numer „N)” w indeksie górnym: mniejszy i podniesiony względem reszty wiersza
+  const raised = (w, rest) => {
+    if (!rest.length) return false;
+    const yb = median(rest.map(x => x.y1)), hm = median(rest.map(x => x.h));
+    return isMarkerTxt(w.t) && w.h < 0.95 * hm && w.y1 < yb - 0.15 * hm;
+  };
   const lineText = l => {
-    const yb = median(l.words.map(w => w.y1)), hm = median(l.words.map(w => w.h));
     let s = '';
-    for (const w of l.words) {
-      const sup = isMarkerTxt(w.t) && (w.h < 0.9 * hm || w.y1 < yb - 0.15 * hm);
+    l.words.forEach((w, i) => {
+      const sup = i > 0 && raised(w, l.words.filter(x => x !== w));
       s += sup ? REF + w.t : (s ? ' ' : '') + w.t;
-    }
+    });
     return s.replace(/\s+/g, ' ').trim();
   };
   // główna kolumna tekstu – to, co wystaje poza nią małą czcionką, to dopiski na marginesie
@@ -116,10 +132,31 @@ export function layoutToText(xml) {
   xs0.sort((a, b) => a - b); xs1.sort((a, b) => a - b);
   const colL = xs0[Math.floor(xs0.length * 0.05)] ?? 0, colR = xs1[Math.floor(xs1.length * 0.95)] ?? 1e9;
   const isMargin = l => small(l) && (Math.max(...l.words.map(w => w.x1)) < colL - 2 || l.x0 > colR + 2);
+  const LIST_NO = /^(\d{1,4}[a-z]{0,3}\)|[a-z]{1,3}\)|\d{1,4}[a-z]{0,3}\.)$/;
 
   const body = []; const footnotes = {}; let cur = null;
   for (const lines0 of pages) {
-    const lines1 = lines0.filter(l => !HEADER_RES.some(r => r.test(lineText(l).replace(new RegExp(REF, 'g'), ''))));
+    let lines1 = lines0.filter(l => !HEADER_RES.some(r => r.test(l.words.map(w => w.t).join(' '))));
+    // numer punktu/ustępu stojący w osobnym wierszu – dołącz do wiersza treści na tej samej wysokości
+    const gone = new Set();
+    for (const m of lines1) {
+      if (m.words.length !== 1 || !LIST_NO.test(m.words[0].t)) continue;
+      const w = m.words[0];
+      let best = null, bd = Infinity;
+      for (const t of lines1) {
+        if (t === m || gone.has(t) || (t.words.length === 1 && LIST_NO.test(t.words[0].t))) continue;
+        if (Math.max(...t.words.map(x => x.x1)) < w.x0) continue;
+        const th = median(t.words.map(x => x.h));
+        const dy0 = Math.abs(t.y0 - w.y0), dy1 = Math.abs(median(t.words.map(x => x.y1)) - w.y1);
+        if (dy0 > 0.6 * th || dy1 > 0.6 * th) continue;
+        if (dy0 + dy1 < bd) { bd = dy0 + dy1; best = t; }
+      }
+      if (best) {
+        best.words.push(w); best.words.sort((a, b) => a.x0 - b.x0);
+        best.x0 = Math.min(best.x0, w.x0); best.y0 = Math.min(best.y0, w.y0); gone.add(m);
+      }
+    }
+    lines1 = lines1.filter(l => !gone.has(l));
     // dopiski na marginesie: łączymy sąsiednie wiersze w jedną notatkę i wstawiamy ją w miejscu wystąpienia
     const lines = []; let mg = null;
     for (const l of lines1) {
@@ -127,34 +164,38 @@ export function layoutToText(xml) {
       else { mg = null; lines.push(l); }
     }
     const real = lines.filter(l => !l.margin);
-    const normal = real.filter(l => !small(l));
-    const bottom = normal.length ? Math.max(...normal.map(l => l.y1)) : Infinity;
-    const zone = real.filter(l => small(l) && l.y0 >= bottom - 1);
-    // strefa przypisów: numery (indeks górny) i treści
-    const zh = median(zone.flatMap(l => l.words.map(w => w.h)));
-    const markers = [], texts = [];
-    for (const l of zone) {
-      const ws = [...l.words];
-      const isM = w => isMarkerTxt(w.t) && (w.h < 0.92 * zh || zone.length === 1);
-      if (ws.every(isM)) { markers.push(...ws); continue; }
-      const t = { y0: Math.min(...ws.map(w => w.y0)), y1: Math.max(...ws.map(w => w.y1)), x0: Math.min(...ws.map(w => w.x0)), n: null, words: ws };
-      if (isM(ws[0])) { t.n = +ws[0].t.slice(0, -1); t.words = ws.slice(1); }
-      texts.push(t);
+    const byY = [...real].sort((a, b) => a.y0 - b.y0);
+    const midY = lines0.height * 0.3;   // przypisy zaczynają się poniżej górnej części strony
+    const startsNote = l => l.words.length > 1 && raised(l.words[0], l.words.slice(1));
+    const txt = l => l.words.map(w => w.t).join(' ');
+    // początek strefy przypisów: wiersz zaczynający się od numeru w indeksie górnym, pod którym nie ma już przepisów
+    let zoneY = Infinity;
+    for (const l of byY) {
+      if (l.y0 < midY || !startsNote(l)) continue;
+      if (byY.some(x => x.y0 >= l.y0 && UNIT_START_RE.test(txt(x)))) continue;
+      zoneY = l.y0; break;
     }
-    for (const m of markers) { // numer przypisu w osobnym wierszu – dopasuj do najbliższego wiersza treści
-      let best = null, bd = Infinity;
-      for (const t of texts) { if (t.n != null) continue; const d = Math.abs(t.y0 - m.y0); if (d < bd && d < (t.y1 - t.y0) * 1.2) { bd = d; best = t; } }
-      if (best) best.n = +m.t.slice(0, -1);
+    // ciąg dalszy przypisu z poprzedniej strony: mniejsze wiersze na samym dole
+    if (cur != null) {
+      let k = byY.filter(l => l.y0 < zoneY - 0.5).length;   // wiersze nad strefą przypisów
+      const k0 = k;
+      while (k > 0) {
+        const l = byY[k - 1];
+        if (median(l.words.map(w => w.h)) < 0.95 * H && !UNIT_START_RE.test(txt(l))) k--; else break;
+      }
+      // musi być oddzielony od treści wyraźną przerwą (kreska oddzielająca przypisy)
+      if (k < k0 && byY[k].y0 >= midY) {
+        const above = byY.slice(0, k).filter(l => l.y1 <= byY[k].y0 + 1);
+        const gap = above.length ? byY[k].y0 - Math.max(...above.map(l => l.y1)) : Infinity;
+        if (gap > 1.4 * H) zoneY = byY[k].y0;
+      }
     }
-    texts.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
-    const zoneIsNotes = texts.some(t => t.n != null) || (cur != null && normal.length > 0);
-    const zoneSet = new Set(zoneIsNotes ? zone : []);
+    const zone = byY.filter(l => l.y0 >= zoneY - 0.5);
+    const zoneSet = new Set(zone);
     for (const l of lines) if (!zoneSet.has(l)) body.push(l.margin ? MARGIN + l.t.replace(/(\p{Ll})- (\p{Ll})/gu, '$1$2') : lineText(l));
-    if (!zoneIsNotes) continue;
-    for (const t of texts) {
-      const s = t.words.map(w => w.t).join(' ');
-      if (t.n != null) { cur = t.n; footnotes[cur] = s; }
-      else if (cur != null) footnotes[cur] += ' ' + s;
+    for (const l of zone) {
+      if (startsNote(l)) { cur = +l.words[0].t.slice(0, -1); footnotes[cur] = txt({ words: l.words.slice(1) }); }
+      else if (cur != null) footnotes[cur] += ' ' + txt(l);
     }
   }
   for (const k in footnotes) footnotes[k] = footnotes[k].replace(/(\p{Ll})- (\p{Ll})/gu, '$1$2').replace(/\s+/g, ' ').trim();
@@ -207,7 +248,7 @@ const HEADER_RES = [
   /^Dziennik Ustaw\s*[–—-]\s*\d+\s*[–—-]\s*Poz\.\s*\d+/i, /^[–—-]\s*\d+\s*[–—-]$/, /^Poz\.\s*\d+$/,
   /^Dziennik Ustaw$/i, /^\d+$/,
 ];
-const UNIT_START_RE = /^(Art\.\s*\d+[a-z]*\.|§\s*\d+[a-z]*\.|Rozdział\s+\d+|DZIAŁ\s+[IVXLC]+|Załącznik nr)/;
+const UNIT_START_RE = /^(Art\.\s*\d+[a-z]*\.|§\s*\d+[a-z]*\.|Rozdział\s+\d+|Oddział\s+\d+|DZIAŁ\s+[IVXLC]+|Załącznik nr)/;
 
 export function splitFootnotes(pages) {
   const footnotes = {}; let expected = 1; const body = [];
@@ -267,13 +308,15 @@ export function noteDates(text) { // daty wejścia w życie wspomniane w przypis
 // ---------------------------------------------------------------- podział na jednostki
 const norm = s => s.replace(/[ \s]+/g, ' ').replace(/[–—‑−]/g, '-').replace(/[„”“"]/g, '"').replace(/\s+([,.;:)])/g, '$1').trim();
 // skrót do porównań: bez odstępów, żeby różny podział wierszy w PDF nie dawał fałszywych zmian
-const hash = s => crypto.createHash('sha1').update(norm(s).replace(/\s+/g, '')).digest('hex').slice(0, 16);
+const hash = s => crypto.createHash('sha1').update(norm(s).replace(/[\s-]+/g, '')).digest('hex').slice(0, 16);
 
 export function parseLines(lines, { kind, footnotes = {} }) {
   // łączenie przeniesień wyrazów
   const L = [];
-  for (const l of lines) {
-    if (L.length && /\p{Ll}-$/u.test(L[L.length - 1]) && /^\p{Ll}/u.test(l)) L[L.length - 1] = L[L.length - 1].slice(0, -1) + l;
+  for (let l of lines) {
+    l = l.replace(/^[\u2010\u2011]/, '-'); if (L.length) L[L.length - 1] = L[L.length - 1].replace(/[\u2010\u2011\u00ad]$/, '-');
+    if (L.length && /\p{L}-$/u.test(L[L.length - 1]) && /^-\p{L}/u.test(l)) L[L.length - 1] += l.slice(1);       // „higieniczno-” / „-sanitarne”
+    else if (L.length && /\p{Ll}-$/u.test(L[L.length - 1]) && /^\p{Ll}/u.test(l)) L[L.length - 1] = L[L.length - 1].slice(0, -1) + l;
     else L.push(l);
   }
   // początek załącznika do obwieszczenia (tekst jednolity)
@@ -294,10 +337,10 @@ export function parseLines(lines, { kind, footnotes = {} }) {
 
   // „Art. 5a.”, „Art. 87–99. (uchylone)”, „§ 3.”
   const art = kind === 'ustawa'
-    ? /^Art\.\s*(\d+[a-z]*(?:\s*[–—-]\s*\d+[a-z]*)?)\.(?:\d{1,4}\))?(?:\s+|$)(.*)$/
-    : /^§\s*(\d+[a-z]*(?:\s*[–—-]\s*\d+[a-z]*)?)\.(?:\d{1,4}\))?(?:\s+|$)(.*)$/;
+    ? /^[<\[]?Art\.\s*(\d+[a-z]*(?:\s*[–—-]\s*\d+[a-z]*)?)\.(?:\d{1,4}\))?(?:\s+|$)(.*)$/
+    : /^[<\[]?§\s*(\d+[a-z]*(?:\s*[–—-]\s*\d+[a-z]*)?)\.(?:\d{1,4}\))?(?:\s+|$)(.*)$/;
   const zal = /^Załącznik(?:i)?\s+nr\s+(\d+[a-z]*)\b(.*)$/;
-  const hd = /^(DZIAŁ\s+[IVXLC]+[a-z]*|Dział\s+[IVXLC]+[a-z]*|Rozdział\s+\d+[a-z]*)(?:\s+(.*))?$/;
+  const hd = /^(DZIAŁ\s+[IVXLC]+[A-Za-z]{0,2}|Dział\s+[IVXLC]+[A-Za-z]{0,2}|Rozdział\s+\d+[a-z]*|Oddział\s+\d+[a-z]*)(?:\s+(.*))?$/;
   const paraStart = /^(\d+[a-z]*\.\s|\d+[a-z]*\)\s|[a-z]{1,3}\)\s|[–—-]\s|§\s*\d+[a-z]*\.\s)/;
   const fnRef = /([^\s\d(\/-])(\d{1,4})\)/g;
 
