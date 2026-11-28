@@ -10,7 +10,7 @@ Aplikacja (PWA) z aktualnymi tekstami przepisów dla kierowców i szkół jazdy.
 - Rozporządzenie w sprawie uzyskiwania uprawnień przez instruktorów i wykładowców (Dz.U. 2019 poz. 1200)
 
 ## Jak to działa
-1. GitHub Actions (`.github/workflows/aktualizacja.yml`) dwa razy dziennie uruchamia `scripts/update.mjs`.
+1. GitHub Actions (`.github/workflows/aktualizacja.yml`) dwa razy dziennie uruchamia `update.mjs`.
 2. Skrypt pyta API Sejmu (https://api.sejm.gov.pl/eli) i pobiera:
    - dla ustaw: **tekst ujednolicony Kancelarii Sejmu** (PDF), a przy pierwszym uruchomieniu także ostatni tekst jednolity, żeby od razu było widać zmiany od jego ogłoszenia;
    - dla rozporządzeń: ostatni tekst jednolity albo tekst podstawowy oraz listę rozporządzeń zmieniających.
