@@ -18,7 +18,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const API = 'https://api.sejm.gov.pl/eli';
 const KEEP_VERSIONS = 15;
-const FORMAT = 6;
+const FORMAT = 7;
 const SAVE_SOURCES = false;   // true = zapis pobranych PDF/HTML do data/_zrodla (do sprawdzania odczytu)
 const FIXTURES = process.env.FIXTURES || '';           // tylko do testów
 const TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10);
@@ -329,6 +329,8 @@ export function parseLines(lines, { kind, footnotes = {} }) {
   }
   // początek załącznika do obwieszczenia (tekst jednolity)
   let start = L.findIndex(l => /^Załącznik do obwieszczenia/i.test(l));
+  if (start < 0 && L.slice(0, 5).some(l => /^Obwieszczenie/i.test(l)))   // HTML obwieszczenia: „Załącznik” / „-” / „Rozporządzenie …”
+    start = L.findIndex(l => /^Załącznik\s*([-–].*)?$/i.test(l));
   const head = L.slice(0, start < 0 ? Math.min(L.length, 60) : start);
   const basisIdx = L.findIndex(l => /^Opracowano na podstawie/i.test(l));
   let basis = '';
