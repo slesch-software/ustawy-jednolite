@@ -171,7 +171,7 @@ function home() {
           ${n ? `<span class="chip chg">${n} ${plural(n, 'zmiana', 'zmiany', 'zmian')} w ostatniej wersji</span>` : ''}
           ${up.length ? `<span class="chip fut">⏳ zmiana od ${fmt(up[0].date)}</span>` : ''}
           ${a.kind !== 'ustawa' && ni.length ? `<span class="chip del">${ni.length} ${plural(ni.length, 'zmiana', 'zmiany', 'zmian')} poza tekstem</span>` : ''}
-          ${a.error ? '<span class="chip del">błąd pobierania</span>' : ''}
+          ${a.error && (a.failCount || 0) >= 4 ? '<span class="chip del">nie udało się sprawdzić aktualizacji</span>' : ''}
         </div></div></a>`;
     }).join('');
 }

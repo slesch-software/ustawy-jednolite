@@ -602,10 +602,11 @@ async function main() {
     Object.assign(state, { id: act.id, eli: act.eli, kind: act.kind, short: act.short, icon: act.icon, order: ACTS.indexOf(act) });
     try {
       if (await processAct(act, state, cache)) changedActs.push(act.id);
-      state.error = null;
+      state.error = null; state.failCount = 0;
       console.log(`✓ ${act.id}: ${state.versions.length} wersji, ostatnia ${state.versions.at(-1).v}`);
     } catch (e) {
-      state.error = String(e.message || e); errors.push(`${act.id}: ${state.error}`);
+      state.error = String(e.message || e); state.failCount = (state.failCount || 0) + 1;
+      errors.push({ id: act.id, msg: state.error, n: state.failCount });
       console.error(`✗ ${act.id}: ${e.stack || e}`);
     }
   }
@@ -614,8 +615,10 @@ async function main() {
   writeJSON(idxPath, idx);
   writeJSON(path.join(DATA, 'cache.json'), cache);
   console.log(changedActs.length ? `Nowe wersje: ${changedActs.join(', ')}` : 'Bez zmian w tekstach.');
-  if (errors.length === ACTS.length) { console.error('Wszystkie akty z błędem.'); process.exit(1); }
-  if (errors.length) process.exitCode = 1;
+  // chwilowa niedostępność strony Sejmu nie jest błędem – stare dane zostają; alarm (czerwona akcja + e-mail)
+  // dopiero gdy ten sam akt nie da się pobrać 4 razy z rzędu (ok. 2 dni)
+  for (const e of errors) console.warn(`! ${e.id}: ${e.msg} (nieudana próba nr ${e.n})`);
+  if (errors.some(e => e.n >= 4)) { console.error('Akt nie daje się pobrać od kilku uruchomień – sprawdź.'); process.exitCode = 1; }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
